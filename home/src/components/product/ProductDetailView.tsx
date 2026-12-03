@@ -10,7 +10,7 @@ import { API_BASE, mediaUrl, resolveAdminUrl } from "@/lib/api";
 
 export type Detail = {
   id: number; name: string; partnerId?: number | null; partnerName?: string | null; categoryId?: number | null; categoryName?: string | null;
-  images: string[]; videoUrl?: string | null; monthlyCare?: boolean; salePrice?: number | null; asSupport?: boolean; simpleDelivery?: boolean;
+  images: string[]; videoUrl?: string | null; monthlyCare?: boolean; joinUrl?: string | null; salePrice?: number | null; asSupport?: boolean; simpleDelivery?: boolean;
   popular?: boolean; recommended?: boolean; role?: string | null; description?: string | null;
   specEffect?: string | null; salesTarget?: string | null; productFeature?: string | null; processFlow?: string | null;
   buzzRewardWon?: number; managerRewardWon?: number;
@@ -166,6 +166,17 @@ type PlacedOrder = {
   payMethod?: string; status: string; ordererName?: string | null; deliveries: OrderDelivery[];
   bank?: { bankName?: string | null; accountNumber?: string | null; accountHolder?: string | null } | null; // 무통장: 파트너사 입금계좌
 };
+
+/** 월관리상품 (docs/39) — 카카오 링크 진입 시 [구매하기] 자리에 [등록하기] → 등록된 회원가입 URL 로 이동 */
+function MonthlyJoinPanel({ joinUrl }: { joinUrl?: string | null }) {
+  const ok = !!joinUrl && /^https?:\/\//i.test(joinUrl);
+  return ok ? (
+    <a href={joinUrl!} rel="noopener noreferrer"
+      className="mt-5 block rounded-xl bg-forest-800 px-5 py-4 text-center text-base font-black text-white hover:bg-forest-700">등록하기</a>
+  ) : (
+    <div className="mt-5 rounded-xl border border-line px-5 py-4 text-center text-sm font-bold text-muted">회원가입 페이지가 준비 중입니다. 고객센터(02-6412-0505)로 문의해 주세요.</div>
+  );
+}
 
 /**
  * 단순배송상품 (docs/33-1) — 이 영업건(refId·ordNo)의 주문이 접수돼 있으면 [구매하기] 대신 주문내역·수령인·송장번호 +
@@ -359,7 +370,7 @@ export default function ProductDetailView({ initial = null }: { initial?: Detail
                 </div>
 
                 {/* 정보 — 단순배송 주문 패널이 접혀 있으면 h-0+min-h-full 로 행 높이를 좌측(이미지) 컬럼에 맞춤 */}
-                <div className={`flex flex-col ${consent && d.simpleDelivery && !shipOpen ? "lg:h-0 lg:min-h-full" : ""}`}>
+                <div className={`flex flex-col ${consent && d.simpleDelivery && !d.monthlyCare && !shipOpen ? "lg:h-0 lg:min-h-full" : ""}`}>
                   <div className="flex flex-wrap gap-2">
                     {d.monthlyCare && <span className="rounded-md bg-forest-600 px-2.5 py-1 text-xs font-black text-white">월관리상품</span>}
                     {d.asSupport && <span className="rounded-md bg-forest-100 px-2.5 py-1 text-xs font-black text-forest-800">AS지원</span>}
@@ -396,8 +407,10 @@ export default function ProductDetailView({ initial = null }: { initial?: Detail
 
                   {/* 고객(대표자) 동의 / 매니저 배정 현황 — 카카오톡 상품링크(refId·ordNo) 진입 시 (docs/27) */}
                   {/* 단순배송상품은 동의 패널 대신 [구매하기] → 주문서 입력 (docs/33) */}
-                  {consent && !d.simpleDelivery && <SaleConsentPanel refId={consent.refId} ordNo={consent.ordNo} productId={d.id} />}
-                  {consent && d.simpleDelivery && (
+                  {/* 월관리상품은 [등록하기] → 상품등록 시 입력한 회원가입 페이지로 이동 (docs/39) — 상품 특성 우선순위: 월관리 > 단순배송 > 동의 */}
+                  {consent && d.monthlyCare && <MonthlyJoinPanel joinUrl={d.joinUrl} />}
+                  {consent && !d.monthlyCare && !d.simpleDelivery && <SaleConsentPanel refId={consent.refId} ordNo={consent.ordNo} productId={d.id} />}
+                  {consent && !d.monthlyCare && d.simpleDelivery && (
                     <SimpleOrderPanel refId={consent.refId} ordNo={consent.ordNo} productId={d.id} open={shipOpen} onToggle={() => setShipOpen((v) => !v)} />
                   )}
                 </div>

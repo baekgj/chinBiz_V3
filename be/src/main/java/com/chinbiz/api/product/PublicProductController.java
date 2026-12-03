@@ -87,6 +87,7 @@ public class PublicProductController {
                 .stream().filter(s -> s != null && !s.isBlank()).toList());
         m.put("videoUrl", p.getVideoUrl());
         m.put("monthlyCare", p.isMonthlyCare());
+        m.put("joinUrl", p.isMonthlyCare() ? p.getJoinUrl() : null); // 월관리상품 [등록하기] 회원가입 URL (docs/39)
         m.put("salePrice", p.getSalePrice());          // 판매가(월관리상품은 월회비) — 상세 상단 노출(docs/32)
         m.put("asSupport", p.isAsSupport());
         m.put("simpleDelivery", p.isSimpleDelivery()); // 단순배송상품 → 카카오 링크 진입 시 [구매하기] (docs/33)

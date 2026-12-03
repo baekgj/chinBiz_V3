@@ -11,6 +11,15 @@ public interface SaleRepository extends JpaRepository<Sale, Long>, JpaSpecificat
     @Query("select count(distinct s.buzzId) from Sale s where s.buzzId is not null")
     long countActiveBuzz();
 
+    /**
+     * 미등록 영업관리 대상 (docs/39) — 접수 상태 · 개인정보 3자제공 미동의 · 매니저 미배정 · 주문번호 있음 ·
+     * 등록일시가 [since, before] 구간. 상품 특성(단순배송/월관리) 제외는 호출측에서 처리.
+     */
+    @Query("select s from Sale s where s.status = '접수' and (s.agreeCheck is null or s.agreeCheck <> 'Y') " +
+           "and s.managerId is null and s.orderNo is not null and s.createdAt >= :since and s.createdAt <= :before order by s.id")
+    java.util.List<Sale> findUnconsented(@org.springframework.data.repository.query.Param("since") LocalDateTime since,
+                                         @org.springframework.data.repository.query.Param("before") LocalDateTime before);
+
     /** 기간 내 등록(신규 매칭) 건수 */
     long countByCreatedAtGreaterThanEqual(LocalDateTime from);
 

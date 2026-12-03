@@ -50,6 +50,9 @@ public class Sale {
     // 개인정보 3자제공 동의 (docs/27) — agree(provide) 조회 / 홈 상품화면 동의로 갱신. Y인 건만 매니저 [버즈1차접수현황] 노출
     @Column(name = "agree_check", length = 1, columnDefinition = "varchar(1) DEFAULT 'N'") private String agreeCheck = "N";
     @Column(name = "agree_date") private LocalDateTime agreeDate;
+    // 미등록 영업관리 (docs/39) — 개인정보 미동의 N일 경과 시 알림톡 재발송 일시(1회만). 자동 신청취소는 status=취소/반품
+    @Column(name = "consent_resent_at") private LocalDateTime consentResentAt;
+    public LocalDateTime getConsentResentAt() { return consentResentAt; } public void setConsentResentAt(LocalDateTime v) { consentResentAt = v; }
 
     @PrePersist void onCreate() { createdAt = LocalDateTime.now(); updatedAt = createdAt; if (status == null) status = "접수"; if (agreeCheck == null) agreeCheck = "N"; }
     @PreUpdate void onUpdate() { updatedAt = LocalDateTime.now(); }

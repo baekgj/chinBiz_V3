@@ -102,3 +102,11 @@ LNB 조직망 관리 하위: **본부ᆞ센터 리스트 / 회원 리스트 / �
 - BE: `com.chinbiz.api.alimtalk` (`AligoClient`, `AlimtalkService`, `AlimtalkController` `/api/org/alimtalk/*`), 테이블 `alimtalk_template`/`alimtalk_log`(Insert-Only), 계정은 `app_setting` `aligo_*`
 - 발송 지점: `BuzzSalesController.create` → `SaleConsentService.sendProductLink` (비동기)
 - 남은 일: 운영 알리고 계정·발송 서버 IP 등록·카카오 템플릿 검수 승인 후 [발송 사용] ON. 다른 이벤트 추가 시 `AlimtalkTemplate` 행 + 발송 지점만 추가.
+
+## docs/39 (2026-12-03) 미등록 영업관리 · 토스 결제키 · 월관리상품 가입URL
+- **[시스템설정]-[환경설정] 미등록 영업관리** (`components/master/UnregisteredSaleSettings.tsx`, 추천마일리지 아래): 1차영업 등록 후 개인정보(3자제공) 미동의 ( N )일 → 알림톡 재발송(1회), ( M )일 → 신청 자동취소. 기본 7/10, 0=미사용, 재발송일<취소일. [지금 실행] 버튼.
+  - BE `agree/UnregisteredSaleService`(@Scheduled 매시 10분, `@EnableScheduling` 내장) + `UnregisteredSaleController` `GET/PUT /api/org/unreg-sales`, `POST /run`. 설정 `app_setting` `unreg_resend_days`/`unreg_cancel_days`/`unreg_since`.
+  - 대상: status 접수 · agree_check≠Y · 매니저 미배정 · order_no 有 · 단순배송/월관리상품 제외 · created_at ≥ `unreg_since`(최초 기동 시각 — 배포 전 기존 건 일괄취소 방지).
+  - 재발송: `SaleConsentService.sendProductLink` + `sale.consent_resent_at` + 메모. 자동취소: `AllowanceService.cancelOrder`(CANCEL −전표 Insert) + 상태 취소/반품 + 메모 + ORDER_CANCEL 알람.
+- **[시스템설정]-[관리비설정] 토스페이먼츠 결제키** (`components/master/TossKeySettings.tsx`): 클라이언트키/시크릿키(마스킹, 비우면 유지) 등록·삭제. BE `payment/TossConfigController` `GET/PUT/DELETE /api/org/toss-config`, 저장 `app_setting` `toss_client_key`/`toss_secret_key`(일반 app-settings API 비노출). `TossPaymentClient`는 DB 키 우선 → 없으면 `TOSS_*` 환경변수 → 시크릿 없으면 mock. 매니저/센터 회비·파트너 입점비 결제(`PaymentController`)에 적용.
+- **상품등록 월관리상품 → 회원가입 페이지 URL** (`product.join_url`, http/https만 저장). HOME 카카오 링크 상품상세: 월관리 → [등록하기](가입URL 이동) / 단순배송 → [구매하기] / 그 외 → 개인정보 동의 패널 (`ProductDetailView` `MonthlyJoinPanel`).

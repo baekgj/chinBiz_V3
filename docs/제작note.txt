@@ -466,6 +466,10 @@ ALTER TABLE `ad_chinbiz` ADD COLUMN `area_width` int DEFAULT NULL;
 ALTER TABLE `sale` ADD COLUMN `sub_business_number` varchar(4) DEFAULT NULL AFTER `business_number`;
 ALTER TABLE `sale` ADD COLUMN `business_type` varchar(50) DEFAULT NULL AFTER `sub_business_number`;
 ALTER TABLE `sale` ADD COLUMN `business_item` varchar(50) DEFAULT NULL AFTER `business_type`;
+-- [2026-12-03] docs/39 월관리상품 회원가입 URL / 미등록 영업관리(미동의 알림톡 재발송 일시)
+ALTER TABLE `product` ADD COLUMN `join_url` varchar(500) DEFAULT NULL;
+ALTER TABLE `sale` ADD COLUMN `consent_resent_at` datetime(6) DEFAULT NULL;
+--   설정값은 app_setting 행(unreg_resend_days / unreg_cancel_days / unreg_since, toss_client_key / toss_secret_key) — 신규 컬럼 없음
 
 
   [보완 2026-07-24] 센터 1차/2차영업관리 개별 내역 + 고객정보 마스킹
@@ -1827,3 +1831,27 @@ Spring Boot는 루트 .env 를 자동 로드하지 않으므로, 그냥 `mvnw sp
    - 알림톡설정 탭 2개·미리보기, 본부 대시보드 추천센터 수 1 렌더. 타입체크/BE 컴파일 OK.
    - 미검증: 매니저 계정 우선할당 활동지역 거부·배정 후 수정 409(로컬 매니저 비밀번호 미보유), 매니저 회비 결제 수당(결제 흐름).
    - 테스트 데이터(로컬): 버즈 qa38b89912841, sale#77·#78 남아 있음.
+
+====================================================================
+[추가] docs/39 작업 (2026-12-03)
+====================================================================
+■ 1. 본사 [시스템설정]-[환경설정] [미등록 영업관리] (추천마일리지 지급 아래)
+   - 버즈 1차영업 등록 후 고객이 ( 7 )일 미동의 → 상품링크 알림톡 재발송(1회), ( 10 )일 미동의 → 신청 자동취소. 일수 화면에서 변경(0=미사용, 재발송<취소).
+   - 시스템: 매시 10분 스케줄러(UnregisteredSaleService) + [지금 실행] 버튼(POST /api/org/unreg-sales/run).
+   - 대상: 접수 상태 · 3자제공 미동의 · 매니저 미배정 · 단순배송/월관리상품 제외 · unreg_since(최초 기동 시각) 이후 등록 건
+     ⚠ 서버 배포 시 기존 미동의 건은 소급 처리하지 않음(일괄취소 방지). 소급 필요 시 app_setting.unreg_since 값을 과거로 수정.
+   - 자동취소 = 수당 상계(CANCEL −) 전표 Insert + 상태 취소/반품 + 메모 기록 + [주문취소] 알람. 재발송 = sale.consent_resent_at + 메모.
+■ 2. 본사 [시스템설정]-[관리비설정] [토스페이먼츠 결제키] 등록
+   - 클라이언트키(test_ck_/live_ck_)·시크릿키(test_sk_/live_sk_) 저장(app_setting toss_*), 시크릿 마스킹·비우면 유지, [등록키 삭제]=환경변수 키로 복귀.
+   - 등록 키로 매니저/센터 회비 · 파트너 입점비 토스 결제 진행(TossPaymentClient: DB → 환경변수 → mock 순).
+■ 3. 본사 [상품관리]-[상품등록] 월관리상품 체크 시 [회원가입 페이지 URL] 입력란 (product.join_url, http/https만 허용)
+■ 4. HOME 상품상세(카카오 링크 refId·ordNo 진입): 월관리상품 → [등록하기](가입URL 이동) / 단순배송 → [구매하기] / 그 외 → [개인정보 동의]
+■ DB: product.join_url, sale.consent_resent_at → migration_new_fields.sql · schema_chin4.sql · 위 [DB 마이그레이션] 반영
+■ 검증(로컬 DB chin4, BE 9001 local override):
+   - unreg 설정 GET/PUT(재발송≥취소 → 400), toss-config 형식오류·test/live 불일치 400, 버즈 토큰 403, 일반 app-settings 에 toss_* 비노출.
+   - 상품 #16 "QA39 월관리상품" 가입URL 저장 → 공개 API·HOME [등록하기] href 확인, #17 javascript: URL → null 저장.
+   - 버즈 qa39buzz2008 로 sale #79(상품13)·#80(상품13)·#81(상품16 월관리) 등록 → created_at 만 과거로 조정, 임시 1/2일 설정으로 실행:
+     #79 자동취소(CANCEL 전표 −135,000 등 상계) / #80 재발송(로그 SKIP=발송 사용안함) / #81 월관리라 제외. 재실행 0건(멱등).
+     기존 미동의 17건 미변경 확인. 이후 설정 7/10일·unreg_since 원복.
+   - 미검증: 토스 키 DB 저장 후 실결제(더미 시크릿 저장 시 로컬 결제가 실패하므로 저장 테스트 생략 — 조회 경로만 확인).
+   - 테스트 데이터(로컬, 삭제 안 함): 버즈 qa39buzz2008(id 91), 상품 #16·#17, sale #79·#80·#81.

@@ -41,7 +41,7 @@ public class ProductController {
             Boolean popular, Boolean recommended,
             String descBuzz, String descManager, String descPartner, String descAdmin,
             // docs/25 확장 항목
-            Boolean monthlyCare, Boolean asSupport, String videoUrl,
+            Boolean monthlyCare, Boolean asSupport, String videoUrl, String joinUrl,
             String specEffect, String salesTarget, String productFeature, String processFlow,
             // docs/32 상품정보·SEO
             String brand, String modelName, String manufacturer, String origin, String specSize,
@@ -87,6 +87,7 @@ public class ProductController {
         m.put("popular", p.isPopular());
         m.put("recommended", p.isRecommended());
         m.put("monthlyCare", p.isMonthlyCare());
+        m.put("joinUrl", p.getJoinUrl());
         m.put("asSupport", p.isAsSupport());
         m.put("videoUrl", p.getVideoUrl());
         m.put("specEffect", p.getSpecEffect());
@@ -207,6 +208,10 @@ public class ProductController {
         p.setPopular(req.popular() != null && req.popular());
         p.setRecommended(req.recommended() != null && req.recommended());
         p.setMonthlyCare(req.monthlyCare() != null && req.monthlyCare());
+        // 월관리상품 회원가입 URL (docs/39) — 월관리상품일 때만 유지
+        String ju = req.joinUrl() == null ? "" : req.joinUrl().trim();
+        // http(s) 만 허용 (javascript: 등 스킴 차단 — 홈 버튼 href 로 사용)
+        p.setJoinUrl(p.isMonthlyCare() && ju.matches("(?i)^https?://\\S+$") && ju.length() <= 500 ? ju : null);
         p.setAsSupport(req.asSupport() != null && req.asSupport());
         p.setVideoUrl(req.videoUrl());
         p.setSpecEffect(req.specEffect());

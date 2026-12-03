@@ -563,6 +563,9 @@ CALL chinbiz_add_col('ad_chinbiz','area_width',  "`area_width` int DEFAULT NULL"
 CALL chinbiz_add_col('sale','sub_business_number', "`sub_business_number` varchar(4) COLLATE utf8mb4_unicode_ci DEFAULT NULL AFTER `business_number`");
 CALL chinbiz_add_col('sale','business_type',       "`business_type` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL AFTER `sub_business_number`");
 CALL chinbiz_add_col('sale','business_item',       "`business_item` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL AFTER `business_type`");
+-- [2026-12-03] docs/39 — 월관리상품 회원가입 URL / 미등록 영업관리(미동의 알림톡 재발송 일시)
+CALL chinbiz_add_col('product','join_url',        "`join_url` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL");
+CALL chinbiz_add_col('sale','consent_resent_at', "`consent_resent_at` datetime(6) DEFAULT NULL");
 DROP PROCEDURE IF EXISTS chinbiz_add_col;
 -- 완료.
 

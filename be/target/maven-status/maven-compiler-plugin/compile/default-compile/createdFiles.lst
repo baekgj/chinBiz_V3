@@ -2,6 +2,7 @@ com\chinbiz\api\terms\TermAgreementController.class
 com\chinbiz\api\alimtalk\AlimtalkService.class
 com\chinbiz\api\auth\dto\SignupRequest.class
 com\chinbiz\api\order\CourierTracker$Courier.class
+com\chinbiz\api\agree\UnregisteredSaleService$Seeder.class
 com\chinbiz\api\edu\EduMaterialStorage.class
 com\chinbiz\api\order\OrderAdminController.class
 com\chinbiz\api\alimtalk\AlimtalkController.class
@@ -34,6 +35,7 @@ com\chinbiz\api\partner\PartnerSettlementController.class
 com\chinbiz\api\notice\MyNoticeController.class
 com\chinbiz\api\auth\AuthController$AccountFindRequest.class
 com\chinbiz\api\partner\PartnerSelfController.class
+com\chinbiz\api\payment\TossConfigController$ConfigRequest.class
 com\chinbiz\api\allowance\AllowanceId.class
 com\chinbiz\api\ad\AdController.class
 com\chinbiz\api\buzz\BuzzManagerController.class
@@ -78,6 +80,7 @@ com\chinbiz\api\category\CategoryRepository.class
 com\chinbiz\api\order\OrderAdminController$InvoiceRequest.class
 com\chinbiz\api\edu\EduMaterialController.class
 com\chinbiz\api\rbac\AdminScope.class
+com\chinbiz\api\agree\UnregisteredSaleService$SchedulingConfig.class
 com\chinbiz\api\ad\AdRepository.class
 com\chinbiz\api\notice\NoticeRepository.class
 com\chinbiz\api\allowance\Allowance$MemberType.class
@@ -143,6 +146,7 @@ com\chinbiz\api\ad\AdController$ImageReq.class
 com\chinbiz\api\alimtalk\AlimtalkService$Seeder.class
 com\chinbiz\api\org\MasterSettlementController.class
 com\chinbiz\api\buzz\BuzzSalesController.class
+com\chinbiz\api\payment\TossConfigController.class
 com\chinbiz\api\setting\AppSettingRepository.class
 com\chinbiz\api\ad\AdImage.class
 com\chinbiz\api\push\PushController$UnsubscribeRequest.class
@@ -152,6 +156,7 @@ com\chinbiz\api\allowance\AllowancePayment.class
 com\chinbiz\api\alarm\AlarmSettingController.class
 com\chinbiz\api\buzz\BuzzMemberController.class
 com\chinbiz\api\partner\PartnerRepository.class
+com\chinbiz\api\agree\UnregisteredSaleController$SaveRequest.class
 com\chinbiz\api\buzz\ManagerCenterRepository.class
 com\chinbiz\api\org\CenterCodeRepository.class
 com\chinbiz\api\payment\TossPaymentClient$ConfirmResult.class
@@ -161,6 +166,7 @@ com\chinbiz\api\ad\AdController$AdRequest.class
 com\chinbiz\api\ad\PublicAdController.class
 com\chinbiz\api\alarm\AlarmSettingController$UpdateReq.class
 com\chinbiz\api\org\OrgController$CascadeCenterRequest.class
+com\chinbiz\api\agree\UnregisteredSaleService$RunResult.class
 com\chinbiz\api\push\PushController.class
 com\chinbiz\api\edu\EduMaterial.class
 com\chinbiz\api\config\DataSeeder.class
@@ -187,11 +193,13 @@ com\chinbiz\api\terms\TermAgreementController$AgreeRequest.class
 com\chinbiz\api\buzz\BuzzReferralController$SendRequest.class
 com\chinbiz\api\product\PublicProductController.class
 com\chinbiz\api\alarm\AlarmTarget.class
+com\chinbiz\api\agree\UnregisteredSaleService.class
 com\chinbiz\api\setting\AppSettingController$Seeder.class
 com\chinbiz\api\alimtalk\AligoClient$Message.class
 com\chinbiz\api\buzz\BuzzMemberController$MemberRequest.class
 com\chinbiz\api\center\CenterManagerController.class
 com\chinbiz\api\alimtalk\AlimtalkController$ConfigRequest.class
+com\chinbiz\api\agree\UnregisteredSaleController.class
 com\chinbiz\api\ad\Ad.class
 com\chinbiz\api\alarm\AlarmService.class
 com\chinbiz\api\alarm\AlarmSettingRepository.class

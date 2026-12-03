@@ -88,6 +88,8 @@ public class Product {
     // 상품 특성 플래그 (docs/25) — 키워드 태그 위 노출
     @Column(name = "monthly_care", nullable = false) private boolean monthlyCare = false; // 월관리상품 여부
     @Column(name = "as_support", nullable = false) private boolean asSupport = false;     // AS지원상품 여부
+    // 월관리상품 회원가입 페이지 URL (docs/39) — 홈 상품상세 [등록하기] 버튼 이동 대상
+    @Column(name = "join_url", length = 500) private String joinUrl;
 
     // 상품영상 URL (docs/25) — 상품설명 위 / 상세화면 자동재생
     @Column(name = "video_url", length = 500) private String videoUrl;
@@ -162,6 +164,7 @@ public class Product {
     public boolean isPopular() { return popular; } public void setPopular(boolean v) { popular = v; }
     public boolean isRecommended() { return recommended; } public void setRecommended(boolean v) { recommended = v; }
     public boolean isMonthlyCare() { return monthlyCare; } public void setMonthlyCare(boolean v) { monthlyCare = v; }
+    public String getJoinUrl() { return joinUrl; } public void setJoinUrl(String v) { joinUrl = v; }
     public boolean isAsSupport() { return asSupport; } public void setAsSupport(boolean v) { asSupport = v; }
     public String getVideoUrl() { return videoUrl; } public void setVideoUrl(String v) { videoUrl = v; }
     public String getSpecEffect() { return specEffect; } public void setSpecEffect(String v) { specEffect = v; }

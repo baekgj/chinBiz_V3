@@ -241,6 +241,7 @@ CREATE TABLE IF NOT EXISTS `sale` (
   `install_photos` text COLLATE utf8mb4_unicode_ci,  -- 현장설치 사진 URL(콤마)
   `agree_check` varchar(1) COLLATE utf8mb4_unicode_ci DEFAULT 'N', -- 개인정보 3자제공 동의 (docs/27)
   `agree_date` datetime(6) DEFAULT NULL,
+  `consent_resent_at` datetime(6) DEFAULT NULL,      -- 미등록 영업관리: 미동의 알림톡 재발송 일시 (docs/39)
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=27 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;

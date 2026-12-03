@@ -77,6 +77,7 @@ export default function ProductForm({ mode, initial }: { mode: "new" | "edit"; i
   const [recommended, setRecommended] = useState<boolean>(Boolean(initial?.recommended));
   const [monthlyCare, setMonthlyCare] = useState<boolean>(Boolean(initial?.monthlyCare)); // 월관리상품 (docs/25)
   const [asSupport, setAsSupport] = useState<boolean>(Boolean(initial?.asSupport));       // AS지원상품 (docs/25)
+  const [joinUrl, setJoinUrl] = useState<string>(initial?.joinUrl ? String(initial.joinUrl) : ""); // 월관리상품 회원가입 URL (docs/39)
   const [images, setImages] = useState<string[]>(() =>
     [initial?.image1, initial?.image2, initial?.image3, initial?.image4, initial?.image5]
       .map((v) => (v ? String(v) : "")).filter((v) => v !== ""),
@@ -149,6 +150,7 @@ export default function ProductForm({ mode, initial }: { mode: "new" | "edit"; i
     setNotice(null);
     if (!f.name.trim()) { setNotice("상품명을 입력해 주세요."); return; }
     if (f.contractEndDate && f.contractEndDate < new Date().toLocaleDateString("sv-SE")) { setNotice("계약(영업) 종료일은 오늘 이후로 선택해 주세요."); return; }
+    if (monthlyCare && joinUrl.trim() && !/^https?:\/\/\S+$/i.test(joinUrl.trim())) { setNotice("회원가입 페이지 URL은 http:// 또는 https:// 로 시작해야 합니다."); return; }
     const num = (s: string) => (s === "" ? 0 : Number(s));
     // 역할별 수당 합계 검증
     const roleSum = ["buzzReward", "chinkuReward", "managerReward", "salesCenterReward", "mgmtCenterReward", "divisionReward", "hqReward"]
@@ -181,6 +183,7 @@ export default function ProductForm({ mode, initial }: { mode: "new" | "edit"; i
       shippingFee: shippingType === "FREE" ? 0 : Number(shippingFee || 0),
       // docs/25 확장
       monthlyCare, asSupport, videoUrl: f.videoUrl,
+      joinUrl: monthlyCare ? joinUrl.trim() : "", // 월관리상품 → 홈 [등록하기] 이동 URL (docs/39)
       specEffect: f.specEffect, salesTarget: f.salesTarget, productFeature: f.productFeature, processFlow: f.processFlow,
       // docs/32 상품정보 · SEO
       ...Object.fromEntries(SEO_FIELDS.map((s) => [s.key, f[s.key] ?? ""])),
@@ -308,6 +311,13 @@ export default function ProductForm({ mode, initial }: { mode: "new" | "edit"; i
                 {asSupport ? "✓ AS지원상품" : "AS지원상품"}
               </button>
             </div>
+            {monthlyCare && (
+              <label className="mt-3 block">
+                <span className="text-xs font-semibold text-slate-400">회원가입 페이지 URL <span className="font-normal text-slate-500">(월관리상품 · 홈 상품상세 [등록하기] 클릭 시 이동)</span></span>
+                <input type="url" value={joinUrl} onChange={(e) => setJoinUrl(e.target.value)} placeholder="https://www.example.com/join"
+                  className="mt-1 w-full rounded-lg border border-line bg-navy-900 px-3 py-2 text-sm text-white outline-none focus:border-brand-500" />
+              </label>
+            )}
           </div>
           <div className="sm:col-span-2">
             <span className="text-xs font-semibold text-slate-400">키워드 태그 <span className="font-normal text-slate-500">(마켓 배지 · 중복 선택 가능)</span></span>
