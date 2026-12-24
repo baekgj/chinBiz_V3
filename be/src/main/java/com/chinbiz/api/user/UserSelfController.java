@@ -19,6 +19,8 @@ import java.util.Map;
 public class UserSelfController {
 
     private final UserRepository userRepository;
+    /** 알림톡·문자 발송 (통합 운영 기획안) */
+    @org.springframework.beans.factory.annotation.Autowired private com.chinbiz.api.alimtalk.AlimtalkService messageService;
     private final PasswordEncoder passwordEncoder;
     private final com.chinbiz.api.org.CenterCodeRepository centerCodeRepository;
     private final com.chinbiz.api.buzz.ManagerCenterRepository managerCenterRepository;
@@ -103,6 +105,15 @@ public class UserSelfController {
                 return ResponseEntity.badRequest().body(Map.of("message", "유효하지 않은 주민등록번호입니다."));
             }
         }
+        // B04 회원정보 변경 알림톡용 변경 항목 수집 (값이 실제로 바뀐 항목만)
+        java.util.LinkedHashSet<String> changed = new java.util.LinkedHashSet<>();
+        String oldPhone = u.getPhone();
+        if (diff(u.getName(), req.name())) changed.add("이름");
+        if (diff(u.getPhone(), req.phone())) changed.add("연락처");
+        if (diff(u.getEmail(), req.email())) changed.add("이메일");
+        if (diff(u.getZipcode(), req.zipcode()) || diff(u.getAddress(), req.address()) || diff(u.getAddressDetail(), req.addressDetail())) changed.add("주소");
+        if (diff(u.getBankName(), req.bankName()) || diff(u.getAccountNumber(), req.accountNumber()) || diff(u.getAccountHolder(), req.accountHolder())) changed.add("계좌정보");
+        if (req.password() != null && !req.password().isBlank()) changed.add("비밀번호");
         if (req.name() != null) u.setName(req.name());
         if (req.phone() != null) u.setPhone(req.phone());
         if (req.email() != null) u.setEmail(req.email());
@@ -114,6 +125,17 @@ public class UserSelfController {
         if (req.accountHolder() != null) u.setAccountHolder(req.accountHolder());
         if (req.password() != null && !req.password().isBlank()) u.setPassword(passwordEncoder.encode(req.password()));
         userRepository.save(u);
+        // 연락처가 바뀐 경우 본인 확인을 위해 변경 전 번호로 발송
+        if (!changed.isEmpty()) try {
+            String to = changed.contains("연락처") && oldPhone != null && !oldPhone.isBlank() ? oldPhone : u.getPhone();
+            messageService.onMemberUpdated(u, to, new java.util.ArrayList<>(changed));
+        } catch (Exception ignore) {}
         return ResponseEntity.ok(dto(u));
+    }
+
+    /** 요청값이 있고(null 아님) 기존 값과 다르면 true */
+    private static boolean diff(String cur, String next) {
+        if (next == null) return false;
+        return !next.trim().equals(cur == null ? "" : cur.trim());
     }
 }

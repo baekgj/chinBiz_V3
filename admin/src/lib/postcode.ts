@@ -8,7 +8,7 @@ function loadDaumPostcode(): Promise<void> {
     if (existing) { existing.addEventListener("load", () => resolve()); return; }
     const s = document.createElement("script");
     s.id = id;
-    s.src = "https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js";
+    s.src = "https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js";
     s.onload = () => resolve();
     s.onerror = () => reject(new Error("postcode load failed"));
     document.body.appendChild(s);

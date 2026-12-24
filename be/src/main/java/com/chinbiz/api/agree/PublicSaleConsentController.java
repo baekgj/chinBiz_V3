@@ -25,6 +25,8 @@ public class PublicSaleConsentController {
     private final SaleRepository saleRepo;
     private final AgreeRepository agreeRepo;
     private final UserRepository userRepo;
+    /** 알림톡·문자 발송 (통합 운영 기획안) */
+    @org.springframework.beans.factory.annotation.Autowired private com.chinbiz.api.alimtalk.AlimtalkService messageService;
 
     public PublicSaleConsentController(SaleRepository saleRepo, AgreeRepository agreeRepo, UserRepository userRepo) {
         this.saleRepo = saleRepo; this.agreeRepo = agreeRepo; this.userRepo = userRepo;
@@ -88,9 +90,12 @@ public class PublicSaleConsentController {
 
         // 개인정보 3자제공 → 영업 건 동의상태 반영 (Y면 매니저 [버즈1차접수현황] 노출)
         if (Agree.PROVIDE.equals(type)) {
+            boolean first = !"Y".equals(s.getAgreeCheck());
             s.setAgreeCheck(check);
             s.setAgreeDate(now);
             saleRepo.save(s);
+            // C03 상담 신청·개인정보 동의완료 알림톡 → 가망고객 (최초 동의 시 1회)
+            if (first && "Y".equals(check)) try { messageService.onCustomerConsented(s); } catch (Exception ignore) {}
         }
         return ResponseEntity.ok(dto(s));
     }

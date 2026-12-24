@@ -493,6 +493,8 @@ CREATE TABLE IF NOT EXISTS `alimtalk_template` (
   `message` text COLLATE utf8mb4_unicode_ci,
   `subject` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `tpl_code` varchar(40) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `channel` varchar(12) COLLATE utf8mb4_unicode_ci DEFAULT NULL,      -- ALIMTALK/SMS/AD_SMS/PUSH (docs/42)
+  `group_code` varchar(2) COLLATE utf8mb4_unicode_ci DEFAULT NULL,    -- A~F (X=폐기)
   `updated_at` datetime(6) DEFAULT NULL,
   PRIMARY KEY (`event_code`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -510,6 +512,18 @@ CREATE TABLE IF NOT EXISTS `alimtalk_log` (
   `result_message` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `test_mode` varchar(1) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `tpl_code` varchar(40) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `channel` varchar(12) COLLATE utf8mb4_unicode_ci DEFAULT NULL,      -- ALIMTALK/SMS/LMS/AD_SMS (docs/42)
   PRIMARY KEY (`id`),
   KEY `idx_alimtalk_log_ref` (`event_code`,`ref_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+-- 광고 수신거부 번호 (docs/42) — AD_SMS 발송 제외
+CREATE TABLE IF NOT EXISTS `message_optout` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `phone` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `source` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `memo` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `created_by` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `created_at` datetime(6) NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_message_optout_phone` (`phone`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -104,7 +104,7 @@ public class UnregisteredSaleService {
             }
         }
 
-        // 2) 알림톡 재발송 (resendDays 경과 · 아직 미재발송 · 취소일 이전 단계)
+        // 2) 상품안내 문자(C02) 재발송 (resendDays 경과 · 아직 미재발송 · 취소일 이전 단계)
         if (resendDays > 0 && (cancelDays == 0 || resendDays < cancelDays)) {
             for (Sale s : saleRepo.findUnconsented(since, now.minusDays(resendDays))) {
                 if (s.getConsentResentAt() != null) continue;
@@ -113,7 +113,7 @@ public class UnregisteredSaleService {
                 try {
                     s.setConsentResentAt(now);
                     appendMemo(s, now.format(DateTimeFormatter.ofPattern("yyyy년 MM월 dd일 HH시 mm분"))
-                            + " 개인정보 미동의 " + resendDays + "일 경과 — 상품링크 알림톡 재발송(자동)");
+                            + " 개인정보 미동의 " + resendDays + "일 경과 — 상품안내 문자 재발송(자동)");
                     saleRepo.save(s);
                     consentService.sendProductLink(s); // 비동기 — 결과는 alimtalk_log
                     resent.add(s.getOrderNo());

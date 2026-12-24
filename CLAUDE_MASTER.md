@@ -103,8 +103,19 @@ LNB 조직망 관리 하위: **본부ᆞ센터 리스트 / 회원 리스트 / �
 - 발송 지점: `BuzzSalesController.create` → `SaleConsentService.sendProductLink` (비동기)
 - 남은 일: 운영 알리고 계정·발송 서버 IP 등록·카카오 템플릿 검수 승인 후 [발송 사용] ON. 다른 이벤트 추가 시 `AlimtalkTemplate` 행 + 발송 지점만 추가.
 
+## docs/42 (2026-12-24) 알림톡·문자설정 — ALIGO 규정 반영 통합 운영 (docs/35 대체)
+- 근거: `docs/end_job/42_ALIGO 알림톡(카카오톡) 규정.docx`, `42_친비즈 알림톡·문자 발송 통합 운영 기획안.docx`(+ `_v2(친구톡).docx` 9-1절 친구톡 운영안).
+- 메뉴명 **[알림톡·문자설정]** (`/master/settings/alimtalk`, `components/master/AlimtalkSettings.tsx`): ①발송현황(30일) ②알리고 계정(+080 수신거부·지급예정일 안내) ③템플릿 관리(A~F 그룹 탭·24개, 발송수단·자동연동 배지, 미리보기, 템플릿별 테스트 발송) ④발송 이력(수단·템플릿·결과 필터) ⑤광고 수신거부 관리.
+- 카탈로그 `alimtalk/MessageCatalog`(코드·그룹·대상·**발송수단 고정**·연동여부·변수·기본문구). 기동 시 시더가 24행 생성(발송중지), 구 `SALE1_CUSTOMER`/`REFERRAL_LINK`는 발송중지·group X(숨김).
+- 발송수단: ALIMTALK(정보성, failover 문자) / SMS(90byte 초과 LMS) / AD_SMS(광고: "(광고)"·080 자동 보정, `message_optout` 제외, 21~08시 SKIP) / PUSH(C05·D01, 사내 알람 — 알리고 미발송).
+- 자동발송 연결(`AlimtalkService.on*`, 비동기): A03·B02 가입(`AuthController.signup`, `BuzzMemberController.create`) · B04 내정보수정(`UserSelfController`, 연락처 변경 시 변경 전 번호) · C01 1차영업 등록(버즈) · **C02 상품안내 LMS**(가망고객, 미동의 자동 재발송 포함) · C03 3자제공 동의(`PublicSaleConsentController`, 최초 1회) · C04 매니저 배정(우선할당·자동배정) · D04(고객)+E01(버즈) 계약체결 진입 · E02 구매확정(`PartnerSalesController`, 버즈 MP 합계) · E03/E04/E05 정산 마감/정산/지급(`MasterSettlementController`, 회원별, 본사 제외).
+- 버즈 추천(`BuzzReferralController`, `ReferralAlimtalk.tsx`): **B01 광고문자(LMS)** 로 전환(일 한도 유지, 이력 event_code B01).
+- 미연동(기능 도입 시 연결): A01 인증번호, A02/A04 승인제 가입, B03 조직배정, D02 상담일정, D03 상담완료, F01/F02 대량발송(친구톡 포함 3단계).
+- DB: `alimtalk_template.channel/group_code`, `alimtalk_log.channel`, 신규 `message_optout`. 설정 `app_setting` `aligo_optout_080`, `msg_pay_schedule`.
+- 운영 전 할 일: 알리고 계정·발신번호·발송서버 IP, 080 수신거부 서비스 신청, 알림톡 템플릿(A~E) 카카오 검수 후 코드 입력·[발송 사용] ON.
+
 ## docs/39 (2026-12-03) 미등록 영업관리 · 토스 결제키 · 월관리상품 가입URL
-- **[시스템설정]-[환경설정] 미등록 영업관리** (`components/master/UnregisteredSaleSettings.tsx`, 추천마일리지 아래): 1차영업 등록 후 개인정보(3자제공) 미동의 ( N )일 → 알림톡 재발송(1회), ( M )일 → 신청 자동취소. 기본 7/10, 0=미사용, 재발송일<취소일. [지금 실행] 버튼.
+- **[시스템설정]-[환경설정] 미등록 영업관리** (`components/master/UnregisteredSaleSettings.tsx`, 추천마일리지 아래): 1차영업 등록 후 개인정보(3자제공) 미동의 ( N )일 → 상품안내 문자(C02) 재발송(1회), ( M )일 → 신청 자동취소. 기본 7/10, 0=미사용, 재발송일<취소일. [지금 실행] 버튼.
   - BE `agree/UnregisteredSaleService`(@Scheduled 매시 10분, `@EnableScheduling` 내장) + `UnregisteredSaleController` `GET/PUT /api/org/unreg-sales`, `POST /run`. 설정 `app_setting` `unreg_resend_days`/`unreg_cancel_days`/`unreg_since`.
   - 대상: status 접수 · agree_check≠Y · 매니저 미배정 · order_no 有 · 단순배송/월관리상품 제외 · created_at ≥ `unreg_since`(최초 기동 시각 — 배포 전 기존 건 일괄취소 방지).
   - 재발송: `SaleConsentService.sendProductLink` + `sale.consent_resent_at` + 메모. 자동취소: `AllowanceService.cancelOrder`(CANCEL −전표 Insert) + 상태 취소/반품 + 메모 + ORDER_CANCEL 알람.

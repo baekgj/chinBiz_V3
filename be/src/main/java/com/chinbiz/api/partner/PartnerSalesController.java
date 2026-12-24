@@ -32,6 +32,9 @@ public class PartnerSalesController {
     private final UserRepository userRepo;
     private final com.chinbiz.api.allowance.AllowanceService allowanceService;
     private final com.chinbiz.api.alarm.AlarmService alarmService;
+    /** 알림톡·문자 발송 (통합 운영 기획안) */
+    @org.springframework.beans.factory.annotation.Autowired private com.chinbiz.api.alimtalk.AlimtalkService messageService;
+    @org.springframework.beans.factory.annotation.Autowired private com.chinbiz.api.allowance.AllowanceRepository allowanceRepo;
 
     public PartnerSalesController(SaleRepository saleRepo, ProductRepository productRepo, PartnerRepository partnerRepo,
                                   UserRepository userRepo, com.chinbiz.api.allowance.AllowanceService allowanceService,
@@ -66,6 +69,16 @@ public class PartnerSalesController {
         saleRepo.save(s);
         // [거래확정] 알람 (버즈/센터/매니저/관리센터/본부/추천인) — docs/16
         try { alarmService.fireSaleEvent("ORDER_CONFIRM", s); } catch (Exception ignore) {}
+        // E02 영업실적 확정 알림톡 → 버즈회원 (버즈 확정수당 MP 합계)
+        try {
+            User buzz = s.getBuzzId() == null ? null : userRepo.findById(s.getBuzzId()).orElse(null);
+            long amt = buzz == null ? 0 : allowanceRepo.findByOrderNo(s.getOrderNo()).stream()
+                    .filter(a -> a.getMemberType() == com.chinbiz.api.allowance.Allowance.MemberType.BUZZ
+                            && buzz.getUserId().equals(a.getMemberId())
+                            && a.getStatus() == com.chinbiz.api.allowance.Allowance.Status.MP)
+                    .mapToLong(a -> a.getAmount() == null ? 0 : a.getAmount()).sum();
+            messageService.onPurchaseConfirmed(s, amt);
+        } catch (Exception ignore) {}
         return ResponseEntity.ok(Map.of("message", "구매확정 처리되었습니다.", "status", s.getStatus()));
     }
 

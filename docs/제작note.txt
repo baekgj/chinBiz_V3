@@ -470,6 +470,12 @@ ALTER TABLE `sale` ADD COLUMN `business_item` varchar(50) DEFAULT NULL AFTER `bu
 ALTER TABLE `product` ADD COLUMN `join_url` varchar(500) DEFAULT NULL;
 ALTER TABLE `sale` ADD COLUMN `consent_resent_at` datetime(6) DEFAULT NULL;
 --   설정값은 app_setting 행(unreg_resend_days / unreg_cancel_days / unreg_since, toss_client_key / toss_secret_key) — 신규 컬럼 없음
+-- [2026-12-24] docs/42 알림톡·문자 통합 운영(ALIGO 규정) — 템플릿 발송수단/그룹, 이력 발송수단, 광고 수신거부
+ALTER TABLE `alimtalk_template` ADD COLUMN `channel` varchar(12) DEFAULT NULL;
+ALTER TABLE `alimtalk_template` ADD COLUMN `group_code` varchar(2) DEFAULT NULL;
+ALTER TABLE `alimtalk_log` ADD COLUMN `channel` varchar(12) DEFAULT NULL;
+--   신규 테이블 message_optout : db/migration_new_fields.sql 의 CREATE TABLE `message_optout` 참조
+--   템플릿 A01~F02 는 BE 기동 시 자동 시드. 설정값 app_setting aligo_optout_080 / msg_pay_schedule — 신규 컬럼 없음
 
 
   [보완 2026-07-24] 센터 1차/2차영업관리 개별 내역 + 고객정보 마스킹
@@ -1855,3 +1861,25 @@ Spring Boot는 루트 .env 를 자동 로드하지 않으므로, 그냥 `mvnw sp
      기존 미동의 17건 미변경 확인. 이후 설정 7/10일·unreg_since 원복.
    - 미검증: 토스 키 DB 저장 후 실결제(더미 시크릿 저장 시 로컬 결제가 실패하므로 저장 테스트 생략 — 조회 경로만 확인).
    - 테스트 데이터(로컬, 삭제 안 함): 버즈 qa39buzz2008(id 91), 상품 #16·#17, sale #79·#80·#81.
+
+====================================================================
+[추가] docs/42 작업 (2026-12-24) 알림톡·문자 발송 통합 운영 (ALIGO 규정 반영)
+====================================================================
+■ 배경: 1차영업 접수(가망고객)·버즈 추천 알림톡이 알리고 규정(고객 요청 기반 정보성만 허용) 위반 → 기획안대로 개편.
+■ 확인된 결정: ①24개 템플릿 전체 등록 + 기존 이벤트 자동연동 ②C02 상품안내 = 일반 문자(LMS) ③B01 추천 초대 = 광고문자(LMS)만
+   ④친구톡 = 기획안 docx 보완만(개발은 3단계).
+■ 본사 [시스템설정]-[알림톡·문자설정] 개편: 발송현황 · 계정(+080 수신거부/지급예정일) · A~F 그룹 템플릿(발송수단 고정·연동배지·미리보기·테스트)
+   · 발송이력 필터 · 광고 수신거부 관리.
+■ BE: MessageCatalog(신규) / AlimtalkService(채널별 발송·광고 보정·수신거부·야간 제한·이벤트 훅) / AligoClient(문자 API /send/·/remain/)
+   / AlimtalkController(stats·optouts·채널별 검증: 알림톡 채널추가 버튼 금지, 광고문자는 080 필수) / MessageOptout(신규).
+■ 이벤트 연결: A03·B02·B04·C01·C02·C03·C04·D04·E01·E02·E03·E04·E05 (C05·D01은 사내 알람). 구 SALE1_CUSTOMER/REFERRAL_LINK 발송중지.
+■ 버즈 [대시보드]·[버즈네트워크] 추천 발송 UI 문구 → "문자로 추천링크 보내기"(광고·080·야간 안내).
+■ 문서: docs/end_job/42_친비즈 알림톡·문자 발송 통합 운영 기획안_v2(친구톡).docx — 9-1절 친구톡 연동 운영안(비교표·적용기준·흐름·친구확보·시스템계획·1차 결정사항).
+■ DB: alimtalk_template.channel/group_code, alimtalk_log.channel, message_optout → migration_new_fields.sql · schema_chin4.sql · 위 [DB 마이그레이션] 반영
+■ 검증(로컬 DB chin4, BE 9001 local override, 알리고 계정 미설정 → 실발송 없음):
+   - 템플릿 24개/6그룹 조회, 구 이벤트 숨김·발송중지, 컬럼/테이블 자동 생성.
+   - 검증 400: 알림톡 tpl_code 누락 / 채널추가(AC) 버튼 / B01 080 미설정 / 080 아닌 번호 / PUSH 템플릿 저장.
+   - 테스트 발송 → SKIP(계정 미비) 기록, 수신거부 등록·중복 409·마스킹 조회.
+   - 홈 가입(추천인 buzztester) → A03(본인)·B02(추천인) 로그 생성 확인 후 테스트 회원·JOIN 전표·알람 삭제.
+   - 화면 렌더(그룹탭·광고문자 미리보기·080 경고) 확인, admin tsc 0, BE 컴파일 OK.
+   - 미검증: 실제 알리고 발송(계정 미보유), 매니저 배정·계약체결·구매확정·정산 훅 실제 트리거(코드 경로만 확인).

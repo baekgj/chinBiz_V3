@@ -31,13 +31,22 @@ public class AligoClient {
     @Value("${app.aligo.api-base:https://kakaoapi.aligo.in}")
     private String apiBase;
 
+    /** 문자(SMS/LMS) API — https://smartsms.aligo.in/smsapi.html */
+    @Value("${app.aligo.sms-base:https://apis.aligo.in}")
+    private String smsBase;
+
     private final ObjectMapper om = new ObjectMapper();
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
 
     /** 계정 설정 (app_setting aligo_* 값) */
     public record Account(String apikey, String userid, String senderkey, String sender, boolean testMode) {
+        /** 알림톡 발송 가능 (발신프로필키 필요) */
         public boolean ready() {
-            return notBlank(apikey) && notBlank(userid) && notBlank(senderkey) && notBlank(sender);
+            return smsReady() && notBlank(senderkey);
+        }
+        /** 문자 발송 가능 (API Key·사용자ID·발신번호) */
+        public boolean smsReady() {
+            return notBlank(apikey) && notBlank(userid) && notBlank(sender);
         }
     }
 
@@ -67,6 +76,49 @@ public class AligoClient {
         return post("/akv10/alimtalk/send/", p);
     }
 
+    /**
+     * 문자 단건 발송 (SMS/LMS). msgType 이 null 이면 본문 90byte(EUC-KR) 초과 시 LMS.
+     *  응답: {"result_code":1,"message":"success","msg_id":..} — result_code 1 = 성공, 음수 = 실패.
+     */
+    public Result sendSms(Account acc, String receiver, String title, String msg, String msgType) {
+        Map<String, String> p = new LinkedHashMap<>();
+        p.put("key", acc.apikey());
+        p.put("user_id", acc.userid());
+        p.put("sender", digits(acc.sender()));
+        p.put("receiver", digits(receiver));
+        p.put("msg", msg == null ? "" : msg);
+        String type = msgType != null ? msgType : smsType(msg);
+        p.put("msg_type", type);
+        if ("LMS".equals(type) && notBlank(title)) p.put("title", title.length() > 44 ? title.substring(0, 44) : title);
+        if (acc.testMode()) p.put("testmode_yn", "Y");
+        return postSms("/send/", p);
+    }
+
+    /** 문자 잔여 건수 (SMS_CNT / LMS_CNT / MMS_CNT) */
+    public Result smsRemain(Account acc) {
+        Map<String, String> p = new LinkedHashMap<>();
+        p.put("key", acc.apikey());
+        p.put("user_id", acc.userid());
+        return postSms("/remain/", p);
+    }
+
+    /** 90byte(EUC-KR) 초과 → LMS */
+    public static String smsType(String msg) {
+        if (msg == null) return "SMS";
+        try { return msg.getBytes("EUC-KR").length > 90 ? "LMS" : "SMS"; }
+        catch (Exception e) { return msg.length() > 45 ? "LMS" : "SMS"; }
+    }
+
+    private Result postSms(String path, Map<String, String> params) {
+        Result r = postTo(smsBase + path, params);
+        if (r.raw() == null) return r;
+        String code = r.raw().path("result_code").asText("");
+        String mid = r.raw().path("msg_id").asText(null);
+        boolean ok = false;
+        try { ok = Integer.parseInt(code.trim()) > 0; } catch (Exception ignore) {}
+        return new Result(ok, code, r.raw().path("message").asText(""), mid, r.raw());
+    }
+
     /** 승인 템플릿 목록 (본사 화면 [알리고 템플릿 불러오기]) */
     public Result templates(Account acc) {
         Map<String, String> p = auth(acc);
@@ -87,11 +139,15 @@ public class AligoClient {
     }
 
     private Result post(String path, Map<String, String> params) {
+        return postTo(apiBase + path, params);
+    }
+
+    private Result postTo(String url, Map<String, String> params) {
         String body = params.entrySet().stream()
                 .map(e -> enc(e.getKey()) + "=" + enc(e.getValue() == null ? "" : e.getValue()))
                 .collect(Collectors.joining("&"));
         try {
-            HttpRequest req = HttpRequest.newBuilder(URI.create(apiBase + path))
+            HttpRequest req = HttpRequest.newBuilder(URI.create(url))
                     .timeout(Duration.ofSeconds(10))
                     .header("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8")
                     .POST(HttpRequest.BodyPublishers.ofString(body, StandardCharsets.UTF_8))

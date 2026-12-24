@@ -33,6 +33,8 @@ public class BuzzMemberController {
     private final PasswordEncoder passwordEncoder;
     private final com.chinbiz.api.org.CenterMatcher centerMatcher;
     private final com.chinbiz.api.alarm.AlarmService alarmService;
+    /** 알림톡·문자 발송 (통합 운영 기획안) */
+    @org.springframework.beans.factory.annotation.Autowired private com.chinbiz.api.alimtalk.AlimtalkService messageService;
 
     public BuzzMemberController(UserRepository userRepository, PasswordEncoder passwordEncoder,
                                 com.chinbiz.api.org.CenterMatcher centerMatcher,
@@ -140,6 +142,8 @@ public class BuzzMemberController {
         userRepository.save(u);
         // [회원추천] 알람 (센터/본부/본사 + 추천인) — docs/16
         try { alarmService.fireMemberReferral(u); } catch (Exception ignore) {}
+        // A03 가입완료(본인) + B02 추천회원 가입완료(추천인) 알림톡 — 비동기
+        try { messageService.onMemberJoined(u); } catch (Exception ignore) {}
         return ResponseEntity.status(HttpStatus.CREATED).body(dto(u));
     }
 

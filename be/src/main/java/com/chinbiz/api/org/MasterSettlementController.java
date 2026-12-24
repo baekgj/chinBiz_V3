@@ -32,6 +32,8 @@ public class MasterSettlementController {
     private final UserRepository userRepo;
     private final SaleRepository saleRepo;
     private final com.chinbiz.api.alarm.AlarmService alarmService;
+    /** 알림톡·문자 발송 (통합 운영 기획안) */
+    @org.springframework.beans.factory.annotation.Autowired private com.chinbiz.api.alimtalk.AlimtalkService messageService;
 
     private static final Map<String, String> MT = Map.of(
             "BUZZ", "버즈회원", "TOPBUZZ", "추천(친쿠)", "MANAGER", "관리매니저",
@@ -101,6 +103,17 @@ public class MasterSettlementController {
             List<String[]> members = new ArrayList<>();
             for (Allowance a : rows) if (a.getMemberType() != null) members.add(new String[]{ a.getMemberType().name(), a.getMemberId() });
             alarmService.fireSettlement("CLOSE", month, members);
+        } catch (Exception ignore) {}
+        // E03 수수료 발생 알림톡 — 회원별 합산
+        try {
+            Map<String, long[]> sum = new LinkedHashMap<>();
+            for (Allowance a : rows) if (a.getMemberId() != null) {
+                long[] v = sum.computeIfAbsent(a.getMemberId(), k -> new long[2]);
+                v[0] += a.getAmount() == null ? 0 : a.getAmount(); v[1]++;
+            }
+            List<com.chinbiz.api.alimtalk.AlimtalkService.SettleRow> out = new ArrayList<>();
+            sum.forEach((k, v) -> out.add(new com.chinbiz.api.alimtalk.AlimtalkService.SettleRow(k, v[0], (int) v[1], null)));
+            messageService.onSettlement("E03", month, out);
         } catch (Exception ignore) {}
         return ResponseEntity.ok(Map.of("message", rows.size() + "건 마감완료 (확정월 " + month + ")", "count", rows.size()));
     }
@@ -175,6 +188,19 @@ public class MasterSettlementController {
         // [정산완료] 알람(정산대상) / [정산완료(미정산대상)] 알람(1만원 미만 이월) — docs/17·18
         try { alarmService.fireSettlement("SETTLE", month, settledMembers); } catch (Exception ignore) {}
         try { alarmService.fireSettlement("SETTLE_SKIP", month, skippedMembers); } catch (Exception ignore) {}
+        // E04 정산내역 확정 알림톡 — 정산대상(1만원 이상) 회원별
+        try {
+            Map<String, long[]> sum = new LinkedHashMap<>();
+            for (Allowance a : rows) {
+                String key = a.getMemberType() + "|" + a.getMemberId();
+                if (!settledKeys.contains(key) || a.getMemberId() == null) continue;
+                long[] v = sum.computeIfAbsent(a.getMemberId(), k -> new long[2]);
+                v[0] += a.getAmount() == null ? 0 : a.getAmount(); v[1]++;
+            }
+            List<com.chinbiz.api.alimtalk.AlimtalkService.SettleRow> out = new ArrayList<>();
+            sum.forEach((k, v) -> out.add(new com.chinbiz.api.alimtalk.AlimtalkService.SettleRow(k, v[0], (int) v[1], null)));
+            messageService.onSettlement("E04", month, out);
+        } catch (Exception ignore) {}
         return ResponseEntity.ok(Map.of(
                 "message", "정산완료 — 정산전표 " + created + "건 생성, 미정산(1만원 미만) " + skipped + "명 익월(" + next + ") 이월",
                 "count", created, "skipped", skipped));
@@ -233,6 +259,13 @@ public class MasterSettlementController {
             List<String[]> members = new ArrayList<>();
             for (AllowancePayment p : rows) if (p.getMemberType() != null) members.add(new String[]{ p.getMemberType().name(), p.getMemberId() });
             alarmService.fireSettlement("PAY", month, members);
+        } catch (Exception ignore) {}
+        // E05 수수료 지급완료 알림톡 — 지급 전표(allowance_payment)별
+        try {
+            List<com.chinbiz.api.alimtalk.AlimtalkService.SettleRow> out = new ArrayList<>();
+            for (AllowancePayment p : rows) out.add(new com.chinbiz.api.alimtalk.AlimtalkService.SettleRow(
+                    p.getMemberId(), p.getPaymentAmount() == null ? 0 : p.getPaymentAmount(), 1, p.getId()));
+            messageService.onSettlement("E05", month, out);
         } catch (Exception ignore) {}
         return ResponseEntity.ok(Map.of("message", rows.size() + "건 지급완료 처리", "count", rows.size()));
     }

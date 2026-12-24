@@ -64,7 +64,7 @@ HOME의 상품정보화면에서 개인정보 3자제공의 미동의 버튼 클
 
 
 http://localhost:8001/products/15?refId=74&ordNo=OD20261105-000074
-https://chinbiz.kr/products/2?refId=3&ordNo=OD20260820-000003
+https://chinbiz.kr/products/6?refId=6&ordNo=	OD20261209-000006
 
 HOME의 상품상세화면 조회에서 refId, ordNo값이 있을 경우,
 docs/27_1.jpg, docs/27_2.jpg 이미지파일에서 붉은사각형으로 표시되어 있는 부분은 보이지 않도록 숨겨줘

@@ -45,6 +45,8 @@ public class BuzzSalesController {
     private final com.chinbiz.api.allowance.AllowanceService allowanceService;
     private final com.chinbiz.api.allowance.AllowanceRepository allowanceRepo;
     private final com.chinbiz.api.alarm.AlarmService alarmService;
+    /** 알림톡·문자 발송 (통합 운영 기획안) */
+    @org.springframework.beans.factory.annotation.Autowired private com.chinbiz.api.alimtalk.AlimtalkService messageService;
     private final com.chinbiz.api.org.CenterCodeRepository centerCodeRepo;
     private final ManagerCenterRepository managerCenterRepo;
     private final com.chinbiz.api.agree.SaleConsentService consentService;
@@ -285,7 +287,7 @@ public class BuzzSalesController {
                 java.time.LocalDate.now().format(java.time.format.DateTimeFormatter.BASIC_ISO_DATE), s.getId()));
         saleRepo.save(s);
 
-        // 대표자 핸드폰으로 상품 URL 카카오 알림톡 발송 (docs/27, 알리고 연동 docs/35 — 비동기)
+        // 대표자 핸드폰으로 상품 URL 안내 문자(C02) 발송 (docs/27, 알리고 연동 docs/35 — 비동기)
         try { consentService.sendProductLink(s); } catch (Exception ignore) {}
 
         // 수당 원장 레코드 생성 (버즈/소속센터/본부/본사 + 추천인)
@@ -295,6 +297,8 @@ public class BuzzSalesController {
 
         // [1차영업신청] 알람 (버즈/센터/본부/본사/추천인/파트너) — docs/16
         try { alarmService.fireSaleEvent("SALE1", s); } catch (Exception ignore) {}
+        // C01 가망고객 등록완료 알림톡 → 버즈회원 (비동기)
+        try { messageService.onSaleRegistered(s); } catch (Exception ignore) {}
 
         // 매니저 자동배정 (docs/30) — 등록자가 관리매니저이고 고객 주소(지역센터)가 본인 승인 활동영역이면 2차영업 자동 배정
         autoAssignSelf(s, me);
@@ -322,10 +326,12 @@ public class BuzzSalesController {
                 || changed(s.getAddressDetail(), req.addressDetail())))
             return lockedResponse();
         if (isDuplicate(req, s.getId())) return dupResponse();
+        String beforeStatus = s.getStatus();
         apply(s, req);
         s.setParentId(centerParentId(req.address()));
         if (!"Y".equals(s.getAgreeCheck())) consentService.syncProvideAgree(s);
         saleRepo.save(s);
+        try { messageService.onSaleStatusChanged(s, beforeStatus); } catch (Exception ignore) {} // 계약체결 → D04·E01
         return ResponseEntity.ok(detail(s, me));
     }
 
@@ -342,6 +348,7 @@ public class BuzzSalesController {
         saleRepo.save(s);
         allowanceService.createForAssign(s, me);
         try { alarmService.fireSaleEvent("SALE2_AUTO", s); } catch (Exception ignore) {}
+        try { messageService.onManagerAssigned(s); } catch (Exception ignore) {} // C04 → 가망고객
     }
 
     public record AssignRequest(String status, String memo, Long categoryId, Long productId, String installPhotos) {}
@@ -370,6 +377,8 @@ public class BuzzSalesController {
         boolean eduApproved = s.getProductId() != null && eduRepo.findByProductIdAndManagerId(s.getProductId(), me.getId())
                 .map(e -> e.isCompleted() && e.isApproved()).orElse(false);
         if (!eduApproved) return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("message", "해당 상품 교육 이수·승인 후 배정할 수 있습니다."));
+        boolean newlyAssigned = s.getManagerId() == null;
+        String beforeStatus = s.getStatus();
         s.setManagerId(me.getId());
         s.setManagerDatedAt(java.time.LocalDateTime.now()); // 매니저 배정 일시
         if (!isBlank(req.status())) s.setStatus(req.status());
@@ -382,6 +391,9 @@ public class BuzzSalesController {
 
         // [2차영업신청] 알람 (매니저/관리센터/파트너) — docs/16
         try { alarmService.fireSaleEvent("SALE2", s); } catch (Exception ignore) {}
+        // C04 관리매니저 배정(최초 배정 시) → 가망고객 / 계약체결 진입 시 D04(고객)·E01(버즈) 알림톡
+        if (newlyAssigned) try { messageService.onManagerAssigned(s); } catch (Exception ignore) {}
+        try { messageService.onSaleStatusChanged(s, beforeStatus); } catch (Exception ignore) {}
 
         return ResponseEntity.ok(detail(s, me));
     }

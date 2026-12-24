@@ -6,7 +6,7 @@ import { apiGet, apiPost, apiPut } from "@/lib/api";
 
 /**
  * 본사 [시스템설정]-[환경설정] — 미등록 영업관리 (docs/39).
- * 1차영업 등록 후 고객이 개인정보(3자제공)에 동의하지 않으면 N일 경과 시 알림톡 재발송, M일 경과 시 신청 자동취소.
+ * 1차영업 등록 후 고객이 개인정보(3자제공)에 동의하지 않으면 N일 경과 시 상품안내 문자 재발송, M일 경과 시 신청 자동취소.
  */
 type Status = { resendDays: number; cancelDays: number; since: string; waiting: number };
 type RunResult = { resent: number; canceled: number; resentOrders: string[]; canceledOrders: string[] };
@@ -29,7 +29,7 @@ export default function UnregisteredSaleSettings() {
 
   async function save() {
     const r0 = parseInt(resend || "0", 10) || 0, c0 = parseInt(cancel || "0", 10) || 0;
-    if (r0 > 0 && c0 > 0 && r0 >= c0) { setMsg({ ok: false, text: "알림톡 재발송 일수는 신청 취소 일수보다 작아야 합니다." }); return; }
+    if (r0 > 0 && c0 > 0 && r0 >= c0) { setMsg({ ok: false, text: "상품안내 문자 재발송 일수는 신청 취소 일수보다 작아야 합니다." }); return; }
     setSaving(true); setMsg(null);
     const r = await apiPut<{ message: string }>("/api/org/unreg-sales", { resendDays: r0, cancelDays: c0 });
     setSaving(false);
@@ -38,11 +38,11 @@ export default function UnregisteredSaleSettings() {
   }
 
   async function runNow() {
-    if (!confirm("지금 미등록 영업을 처리하시겠습니까?\n조건에 해당하는 건은 알림톡 재발송 또는 신청 취소(수당 상계)됩니다.")) return;
+    if (!confirm("지금 미등록 영업을 처리하시겠습니까?\n조건에 해당하는 건은 상품안내 문자 재발송 또는 신청 취소(수당 상계)됩니다.")) return;
     setRunning(true); setMsg(null);
     const r = await apiPost<RunResult>("/api/org/unreg-sales/run", {});
     setRunning(false);
-    setMsg({ ok: r.ok, text: r.ok && r.data ? `처리 완료 — 알림톡 재발송 ${r.data.resent}건, 신청취소 ${r.data.canceled}건` : (r.message || "실행 실패") });
+    setMsg({ ok: r.ok, text: r.ok && r.data ? `처리 완료 — 상품안내 문자 재발송 ${r.data.resent}건, 신청취소 ${r.data.canceled}건` : (r.message || "실행 실패") });
     if (r.ok) load();
   }
 
@@ -56,7 +56,7 @@ export default function UnregisteredSaleSettings() {
         <div className="space-y-3">
           <label className="flex flex-wrap items-center gap-2 text-sm text-slate-300">
             해당 고객이 ( <input inputMode="numeric" value={resend} onChange={(e) => setResend(num(e.target.value))} className={inputCls} /> )일 동안 개인정보 동의하지 않을 경우
-            <span className="font-bold text-brand-300">알림톡 재발송</span>
+            <span className="font-bold text-brand-300">상품안내 문자 재발송</span>
           </label>
           <label className="flex flex-wrap items-center gap-2 text-sm text-slate-300">
             해당 고객이 ( <input inputMode="numeric" value={cancel} onChange={(e) => setCancel(num(e.target.value))} className={inputCls} /> )일 동안 개인정보 동의하지 않을 경우

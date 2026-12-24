@@ -297,8 +297,11 @@ public class OrgController {
         if (u == null) return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("message", "회원을 찾을 수 없습니다."));
         if (!isBlank(req.password())) u.setPassword(passwordEncoder.encode(req.password()));
         if (req.role() != null) { Role r = parseOrgRole(req.role()); if (r != null) u.setRole(r); }
-        String taken = assignConflict(req.salesCenterId(), u.getId());
-        if (taken != null) return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("message", taken));
+        // 센터장/본부장 중복 검사는 본부·센터 계정만 해당 (매니저·버즈는 같은 센터에 여러 명 소속 가능)
+        if (u.getRole() == Role.DIVISION_ADMIN || u.getRole() == Role.CENTER_ADMIN) {
+            String taken = assignConflict(req.salesCenterId(), u.getId());
+            if (taken != null) return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("message", taken));
+        }
         Long before = u.getSalesCenterId();
         apply(u, req);
         userRepository.save(u);

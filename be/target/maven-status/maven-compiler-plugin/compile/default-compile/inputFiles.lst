@@ -28,6 +28,9 @@ C:\ing_process\chinbizERP_V3\be\src\main\java\com\chinbiz\api\alimtalk\AlimtalkL
 C:\ing_process\chinbizERP_V3\be\src\main\java\com\chinbiz\api\alimtalk\AlimtalkService.java
 C:\ing_process\chinbizERP_V3\be\src\main\java\com\chinbiz\api\alimtalk\AlimtalkTemplate.java
 C:\ing_process\chinbizERP_V3\be\src\main\java\com\chinbiz\api\alimtalk\AlimtalkTemplateRepository.java
+C:\ing_process\chinbizERP_V3\be\src\main\java\com\chinbiz\api\alimtalk\MessageCatalog.java
+C:\ing_process\chinbizERP_V3\be\src\main\java\com\chinbiz\api\alimtalk\MessageOptout.java
+C:\ing_process\chinbizERP_V3\be\src\main\java\com\chinbiz\api\alimtalk\MessageOptoutRepository.java
 C:\ing_process\chinbizERP_V3\be\src\main\java\com\chinbiz\api\allowance\Allowance.java
 C:\ing_process\chinbizERP_V3\be\src\main\java\com\chinbiz\api\allowance\AllowanceId.java
 C:\ing_process\chinbizERP_V3\be\src\main\java\com\chinbiz\api\allowance\AllowancePayment.java

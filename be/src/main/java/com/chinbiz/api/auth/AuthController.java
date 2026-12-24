@@ -32,6 +32,8 @@ public class AuthController {
     private final PasswordEncoder passwordEncoder;
     private final com.chinbiz.api.org.CenterMatcher centerMatcher;
     private final com.chinbiz.api.alarm.AlarmService alarmService;
+    /** 알림톡·문자 발송 (통합 운영 기획안) */
+    @org.springframework.beans.factory.annotation.Autowired private com.chinbiz.api.alimtalk.AlimtalkService messageService;
     private final com.chinbiz.api.allowance.AllowanceRepository allowanceRepository;
     private final com.chinbiz.api.setting.AppSettingRepository appSettingRepository;
     private final com.chinbiz.api.rbac.AdminScopeRepository adminScopeRepository;
@@ -151,6 +153,8 @@ public class AuthController {
 
         // [회원가입] 알람 발생 (센터/본부/본사 + 추천인) — docs/16
         try { alarmService.fireSignup(u); } catch (Exception ignore) { /* 알람 실패가 가입을 막지 않음 */ }
+        // A03 가입완료(본인) + B02 추천회원 가입완료(추천인) 알림톡 — 비동기
+        try { messageService.onMemberJoined(u); } catch (Exception ignore) {}
 
         return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
                 "id", u.getId(),

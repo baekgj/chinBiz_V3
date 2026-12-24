@@ -1,5 +1,8 @@
+com\chinbiz\api\alimtalk\MessageCatalog.class
+com\chinbiz\api\alimtalk\MessageOptoutRepository.class
 com\chinbiz\api\terms\TermAgreementController.class
 com\chinbiz\api\alimtalk\AlimtalkService.class
+com\chinbiz\api\alimtalk\MessageCatalog$Def.class
 com\chinbiz\api\auth\dto\SignupRequest.class
 com\chinbiz\api\order\CourierTracker$Courier.class
 com\chinbiz\api\agree\UnregisteredSaleService$Seeder.class
@@ -40,6 +43,7 @@ com\chinbiz\api\allowance\AllowanceId.class
 com\chinbiz\api\ad\AdController.class
 com\chinbiz\api\buzz\BuzzManagerController.class
 com\chinbiz\api\category\Category.class
+com\chinbiz\api\alimtalk\AlimtalkController$OptoutRequest.class
 com\chinbiz\api\ad\Ad$WidthMode.class
 com\chinbiz\api\product\ProductController.class
 com\chinbiz\api\edu\EducationAdminController.class
@@ -111,6 +115,7 @@ com\chinbiz\api\notice\NoticeRecipientResolver$1.class
 com\chinbiz\api\ad\AdImageResizer$Result.class
 com\chinbiz\api\order\OrderDeliveryRepository.class
 com\chinbiz\api\payment\TossPaymentClient.class
+com\chinbiz\api\alimtalk\MessageOptout.class
 com\chinbiz\api\partner\PartnerProductController.class
 com\chinbiz\api\push\PushSubscription.class
 com\chinbiz\api\edu\BuzzEducationController.class
@@ -163,6 +168,7 @@ com\chinbiz\api\payment\TossPaymentClient$ConfirmResult.class
 com\chinbiz\api\partner\dto\PartnerResponse.class
 com\chinbiz\api\order\CourierTracker$Result.class
 com\chinbiz\api\ad\AdController$AdRequest.class
+com\chinbiz\api\alimtalk\AlimtalkService$SettleRow.class
 com\chinbiz\api\ad\PublicAdController.class
 com\chinbiz\api\alarm\AlarmSettingController$UpdateReq.class
 com\chinbiz\api\org\OrgController$CascadeCenterRequest.class
@@ -175,6 +181,7 @@ com\chinbiz\api\setting\AppSettingController.class
 com\chinbiz\api\alarm\AlarmService$1.class
 com\chinbiz\api\allowance\AllowancePaymentRepository.class
 com\chinbiz\api\config\SecurityConfig.class
+com\chinbiz\api\alimtalk\AlimtalkService$1.class
 com\chinbiz\api\order\CourierTracker.class
 com\chinbiz\api\push\PushController$SubscribeRequest.class
 com\chinbiz\api\org\MasterManagerController.class

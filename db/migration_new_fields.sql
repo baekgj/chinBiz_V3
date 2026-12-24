@@ -620,3 +620,32 @@ CREATE TABLE IF NOT EXISTS `alimtalk_log` (
   KEY `idx_alimtalk_log_ref` (`event_code`,`ref_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 -- 완료.
+-- ── [2026-12-24] docs/42 : 알림톡·문자 통합 운영 ─────────────────────────
+DROP PROCEDURE IF EXISTS chinbiz_add_col;
+DELIMITER $$
+CREATE PROCEDURE chinbiz_add_col(IN p_tbl VARCHAR(64), IN p_col VARCHAR(64), IN p_ddl TEXT)
+BEGIN
+  IF (SELECT COUNT(*) FROM information_schema.COLUMNS
+        WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = p_tbl AND COLUMN_NAME = p_col) = 0 THEN
+    SET @sql = CONCAT('ALTER TABLE `', p_tbl, '` ADD COLUMN ', p_ddl);
+    PREPARE st FROM @sql; EXECUTE st; DEALLOCATE PREPARE st;
+  END IF;
+END$$
+DELIMITER ;
+CALL chinbiz_add_col('alimtalk_template','channel',    "`channel` varchar(12) COLLATE utf8mb4_unicode_ci DEFAULT NULL");
+CALL chinbiz_add_col('alimtalk_template','group_code', "`group_code` varchar(2) COLLATE utf8mb4_unicode_ci DEFAULT NULL");
+CALL chinbiz_add_col('alimtalk_log','channel',         "`channel` varchar(12) COLLATE utf8mb4_unicode_ci DEFAULT NULL");
+CREATE TABLE IF NOT EXISTS `message_optout` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `phone` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `source` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `memo` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `created_by` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `created_at` datetime(6) NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_message_optout_phone` (`phone`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+--   템플릿 24행(A01~F02)은 BE 기동 시 자동 시드(발송중지). 구 SALE1_CUSTOMER/REFERRAL_LINK 는 발송중지·group_code=X(숨김)
+--   설정값: app_setting aligo_optout_080(080 무료수신거부) / msg_pay_schedule(지급예정일 안내)
+DROP PROCEDURE IF EXISTS chinbiz_add_col;
+-- 완료.

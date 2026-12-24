@@ -12,6 +12,7 @@ public class AlimtalkLog {
     private Long id;
 
     @Column(name = "event_code", length = 40) private String eventCode;
+    @Column(name = "channel", length = 12) private String channel;      // ALIMTALK / SMS / LMS / AD_SMS
     @Column(name = "ref_id") private Long refId;                          // 이벤트 대상 PK (SALE1_CUSTOMER → sale.id)
     @Column(name = "receiver", length = 20) private String receiver;
     @Column(name = "recv_name", length = 50) private String recvName;
@@ -29,6 +30,8 @@ public class AlimtalkLog {
     public Long getId() { return id; }
     public String getEventCode() { return eventCode; }
     public void setEventCode(String v) { eventCode = v; }
+    public String getChannel() { return channel; }
+    public void setChannel(String v) { channel = v; }
     public Long getRefId() { return refId; }
     public void setRefId(Long v) { refId = v; }
     public String getReceiver() { return receiver; }

@@ -49,8 +49,8 @@ app:
   upload-dir: uploads
   # 교육자료 파일 폴더 — 공개 /uploads 와 분리, 인증 다운로드 API 로만 제공 (docs/32)
   edu-dir: ${EDU_DIR:edu-materials}
-  # 홈페이지 주소 — 1차영업 대표자 카카오톡 상품 URL 생성용 (docs/27). 서버: HOME_URL=https://chinbiz.kr
-  home-url: ${HOME_URL:http://localhost:8001}
+  # 홈페이지 주소 — 1차영업 대표자 카카오톡 상품 URL 생성용 (docs/27). 기본 https://chinbiz.kr (HOME_URL 로 override). 추천링크 알림톡도 동일 사용
+  home-url: ${HOME_URL:https://chinbiz.kr}
   # 웹푸시(Web Push · VAPID) — Firebase 불필요. 키쌍은 최초 1회 생성 후 고정(시크릿).
   #  생성: BE 실행 후 `mvnw.cmd -q exec:java` 대신, docs/제작note.txt의 VAPID 키 생성 절차 참고.
   #  .env(또는 환경변수) PUSH_VAPID_PUBLIC_KEY / PUSH_VAPID_PRIVATE_KEY 로 주입. 미설정 시 푸시는 자동 비활성화.
@@ -65,6 +65,6 @@ app:
 #  ⚠ 반드시 "API 개별 연동" 키를 사용(결제창 payment.requestPayment 방식). 위젯 연동 키(test_gck_/test_gsk_)는 NOT_SUPPORTED_WIDGET_KEY 오류.
 #  client-key: 결제창(FE) 공개키 test_ck_.../live_ck_...  /  secret-key: 승인 API(BE) 시크릿키 test_sk_.../live_sk_... — 시크릿은 .env/환경변수로만 주입(커밋 금지)
 toss:
-  client-key: ${TOSS_CLIENT_KEY:test_ck_D5GePWvyJnrK0W0k6q8gLzN97Eoq}
+  client-key: ${TOSS_CLIENT_KEY:}
   secret-key: ${TOSS_SECRET_KEY:}
   api-base: ${TOSS_API_BASE:https://api.tosspayments.com}

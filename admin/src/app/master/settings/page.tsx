@@ -83,7 +83,7 @@ export default function SettingsPage() {
         </div>
       </Card>
 
-      {/* 미등록 영업관리 — 개인정보 미동의 알림톡 재발송/신청취소 (docs/39) */}
+      {/* 미등록 영업관리 — 개인정보 미동의 상품안내 문자 재발송/신청취소 (docs/39) */}
       <UnregisteredSaleSettings />
 
       {/* 검색엔진 최적화 메타태그 → HOME (docs/32) */}

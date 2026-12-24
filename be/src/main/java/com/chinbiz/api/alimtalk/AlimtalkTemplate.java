@@ -26,6 +26,8 @@ public class AlimtalkTemplate {
     @Column(name = "failover", length = 1) private String failover = "N";      // 실패 시 문자 대체발송
     @Column(name = "fsubject", length = 100) private String fsubject;          // 대체문자 제목(LMS)
     @Column(name = "fmessage", columnDefinition = "TEXT") private String fmessage; // 대체문자 본문(#{변수} 가능)
+    @Column(name = "channel", length = 12) private String channel;            // ALIMTALK / SMS / AD_SMS / PUSH (MessageCatalog 고정)
+    @Column(name = "group_code", length = 2) private String groupCode;        // A~F
     @Column(name = "updated_at") private LocalDateTime updatedAt;
 
     @PrePersist @PreUpdate void touch() { updatedAt = LocalDateTime.now(); }
@@ -52,5 +54,9 @@ public class AlimtalkTemplate {
     public void setFsubject(String v) { fsubject = v; }
     public String getFmessage() { return fmessage; }
     public void setFmessage(String v) { fmessage = v; }
+    public String getChannel() { return channel; }
+    public void setChannel(String v) { channel = v; }
+    public String getGroupCode() { return groupCode; }
+    public void setGroupCode(String v) { groupCode = v; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }
 }

@@ -14,8 +14,8 @@ function fmtPhone(v: string) {
 }
 
 /**
- * 추천링크 알림톡 발송 (docs/38) — 핸드폰번호 입력 → 내 추천링크를 카카오 알림톡으로 발송.
- * 문구는 본사 [시스템설정]-[알림톡설정] [추천링크 발송] 탭. BE: POST /api/buzz/referral/alimtalk
+ * 추천 초대 문자 발송 (docs/38 → 알리고 규정 반영) — 핸드폰번호 입력 → 내 추천링크를 광고문자(LMS)로 발송.
+ * 수신자가 요청하지 않은 가입권유는 알림톡 불가 → (광고)·080 수신거부 포함 문자. 문구는 본사 [시스템설정]-[알림톡·문자설정] B01. BE: POST /api/buzz/referral/alimtalk
  */
 export default function ReferralAlimtalk({ className = "" }: { className?: string }) {
   const { theme } = useBuzz();
@@ -37,16 +37,17 @@ export default function ReferralAlimtalk({ className = "" }: { className?: strin
 
   return (
     <form onSubmit={send} className={className}>
-      <p className={`mb-1 text-xs font-semibold ${theme.fieldLabel}`}>알림톡으로 추천링크 보내기</p>
+      <p className={`mb-1 text-xs font-semibold ${theme.fieldLabel}`}>문자로 추천링크 보내기</p>
       <div className="flex gap-2">
         <input value={phone} inputMode="numeric" onChange={(e) => { setPhone(fmtPhone(e.target.value)); setMsg(null); }}
           placeholder="받는 분 핸드폰번호 (010-0000-0000)"
           className={`min-w-0 flex-1 rounded-lg border px-3 py-2 text-sm outline-none placeholder:text-slate-400 ${theme.input}`} />
         <button type="submit" disabled={sending}
           className={`shrink-0 rounded-lg px-4 py-2 text-sm font-bold disabled:opacity-60 ${theme.primaryBtn}`}>
-          {sending ? "발송 중…" : "💬 알림톡 발송"}
+          {sending ? "발송 중…" : "✉️ 문자 발송"}
         </button>
       </div>
+      <p className="mt-1.5 text-[11px] text-slate-400">광고성 문자로 발송됩니다 ((광고) 표기·080 수신거부 포함). 수신거부한 번호와 21시~08시에는 발송되지 않습니다.</p>
       {msg && <p className={`mt-1.5 text-xs font-semibold ${msg.ok ? theme.accent : "text-red-500"}`}>{msg.text}</p>}
     </form>
   );
